@@ -34,3 +34,6 @@ build/
 # Local scan output
 gitleaks-report*.json
 *.sarif
+
+# Local SKILL Folder
+.agents
