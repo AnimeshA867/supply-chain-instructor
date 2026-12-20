@@ -1,0 +1,36 @@
+# Secrets / env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+*.tfstate*
+credentials*.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Build / OS / editor
+dist/
+build/
+*.log
+.DS_Store
+.idea/
+.vscode/
+
+# Local scan output
+gitleaks-report*.json
+*.sarif
