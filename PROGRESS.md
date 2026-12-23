@@ -10,7 +10,7 @@ Branch `<milestone>.<task>/<Short-Title>` from up-to-date `main` → verify → 
 - [x] 1.1 Minimal app, hardened non-root multi-stage Dockerfile, pre-commit + gitleaks
 
 ## Milestone 2: Hardened CI workflow and shift-left gates
-- [ ] 2.1 Workflow skeleton (SHA-pinned actions, `permissions: contents: read`, concurrency, timeouts)
+- [x] 2.1 Workflow skeleton (SHA-pinned actions, `permissions: contents: read`, concurrency, timeouts)
 - [ ] 2.2 Gitleaks, Hadolint, Semgrep, Checkov gates
 
 ## Milestone 3: SCA, container scanning, expiring waivers
