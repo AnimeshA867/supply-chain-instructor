@@ -1,0 +1,14 @@
+repos:
+  - repo: local
+    hooks:
+      - id: gitleaks
+        name: gitleaks protect
+        entry: /home/animesh/.local/bin/gitleaks
+        language: system
+        types:
+          - file
+        args:
+          - "protect"
+          - "--source"
+          - "."
+          - "--verbose"
