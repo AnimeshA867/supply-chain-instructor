@@ -7,7 +7,7 @@
 Branch `<milestone>.<task>/<Short-Title>` from up-to-date `main` → verify → update this file → commit → push → PR → merge → `git checkout main && git pull`. No next task until the PR is merged.
 
 ## Milestone 1: Lean target app and hardened baseline
-- [ ] 1.1 Minimal app, hardened non-root multi-stage Dockerfile, pre-commit + gitleaks
+- [x] 1.1 Minimal app, hardened non-root multi-stage Dockerfile, pre-commit + gitleaks
 
 ## Milestone 2: Hardened CI workflow and shift-left gates
 - [ ] 2.1 Workflow skeleton (SHA-pinned actions, `permissions: contents: read`, concurrency, timeouts)
