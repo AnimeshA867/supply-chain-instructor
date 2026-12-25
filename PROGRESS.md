@@ -1,7 +1,7 @@
 # PROGRESS
 
-**Current ticket:** 1.1 Target app, hardened Dockerfile, pre-commit + gitleaks
-**Branch:** `1.1/Target-App-Secret-Guard`
+**Current ticket:** 3.1 Trivy image scan (fail on fixable HIGH/CRITICAL)
+**Branch:** `3.1/Trivy-Image-Scan`
 
 ## Workflow rule
 Branch `<milestone>.<task>/<Short-Title>` from up-to-date `main` → verify → update this file → commit → push → PR → merge → `git checkout main && git pull`. No next task until the PR is merged.
@@ -11,7 +11,7 @@ Branch `<milestone>.<task>/<Short-Title>` from up-to-date `main` → verify → 
 
 ## Milestone 2: Hardened CI workflow and shift-left gates
 - [x] 2.1 Workflow skeleton (SHA-pinned actions, `permissions: contents: read`, concurrency, timeouts)
-- [ ] 2.2 Gitleaks, Hadolint, Semgrep, Checkov gates
+- [x] 2.2 Gitleaks, Hadolint, Semgrep, Checkov gates
 
 ## Milestone 3: SCA, container scanning, expiring waivers
 - [ ] 3.1 Trivy image scan (fail on fixable HIGH/CRITICAL)
@@ -30,4 +30,4 @@ Branch `<milestone>.<task>/<Short-Title>` from up-to-date `main` → verify → 
 - [ ] 6.2 `SECURITY_CONTROLS.md` + README architecture summary
 
 ## Decisions / Evidence
-_(Paste links, log excerpts, and test output here as each task is verified.)_
+- **Milestone 2.2:** PR #13 merged (`https://github.com/AnimeshA867/supply-chain-instructor/pull/13`). Green CI run (Gitleaks, Hadolint, Semgrep OSS, Checkov, `npm test`): `https://github.com/AnimeshA867/supply-chain-instructor/actions/runs/51731592063/job/159921665240`. Hadolint caught `DL3025` (shell-form `HEALTHCHECK`) and `DL3066` (non-numeric `USER`), both resolved in `app/Dockerfile`.

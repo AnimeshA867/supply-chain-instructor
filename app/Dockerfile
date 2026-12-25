@@ -10,8 +10,8 @@ ENV NODE_ENV=production
 
 RUN addgroup -g 10001 -S appgroup && adduser -u 10001 -S appuser -G appgroup
 
-COPY --from=deps --chown=appuser:appgroup /app/node_modules ./node_modules
-COPY --chown=appuser:appgroup server.js ./
+COPY --from=deps --chown=10001:10001 /app/node_modules ./node_modules
+COPY --chown=10001:10001 server.js ./
 
 USER 10001:10001
 
