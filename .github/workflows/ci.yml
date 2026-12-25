@@ -16,6 +16,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      dockerfile_changed: ${{ steps.detect.outputs.dockerfile_changed }}
+      app_changed: ${{ steps.detect.outputs.app_changed }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+
+      - name: Detect changes
+        uses: dorny/paths-filter@f3360c560367c9daf72b88c0e6164162034c5721 #v4.0.3
+        id: filter
+        with:
+          filters: |
+            dockerfile:
+              - 'app/Dockerfile'
+            app:
+              - 'app/**'
   gitleaks:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -33,6 +51,8 @@ jobs:
   hadolint:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    needs: detect-changes
+    if: needs.detect-changes.outputs.dockerfile_changed == 'true'
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
@@ -79,6 +99,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    needs: detect-changes
+    if: needs.detect-changes.outputs.app_changed == 'true'
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
@@ -95,3 +117,21 @@ jobs:
       - name: Run unit tests
         run: npm test
         working-directory: app
+  trivy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+
+      - name: Build Docker Image
+        run: docker build -t supply-chain-app:${{ github.sha }} app
+      - name: Trivy Scan Image
+        uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: supply-chain-app:${{ github.sha }}
+          format: table
+          ignore-unfixed: true
+          exit-code: 1
+          severity: "HIGH,CRITICAL"
