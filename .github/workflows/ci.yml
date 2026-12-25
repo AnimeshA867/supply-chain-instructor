@@ -103,12 +103,12 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
 
       - name: Build Docker Image
-        run: docker build -t my-app:latest app
+        run: docker build -t supply-chain-app:${{ github.sha }} app
       - name: Trivy Scan Image
-        uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78 #v0.36.0
+        uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78 # v0.36.0
         with:
           scan-type: image
-          image-ref: my-app:latest
+          image-ref: supply-chain-app:${{ github.sha }}
           format: table
           ignore-unfixed: true
           exit-code: 1
