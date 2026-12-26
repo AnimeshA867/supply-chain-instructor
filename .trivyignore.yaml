@@ -1,0 +1,15 @@
+# Trivy Vulnerability Waiver Policy
+# ---------------------------------
+# Temporary waivers are allowed ONLY when a fixable CVE cannot be remediated immediately.
+# Every entry is enforced in CI by scripts/validate_trivyignore.py:
+#   - id:         Exact CVE / advisory ID (required)
+#   - expired_at: YYYY-MM-DD date, strictly in the future and <= 90 days from today (required)
+#   - statement:  Clear rationale + remediation plan / owner, >= 15 chars (required)
+#
+# Example:
+# vulnerabilities:
+#   - id: CVE-2026-00001
+#     expired_at: 2027-02-01
+#     statement: "Upstream Alpine fix pending; mitigated by non-root read-only runtime (owner: @AnimeshA867)"
+
+vulnerabilities: []

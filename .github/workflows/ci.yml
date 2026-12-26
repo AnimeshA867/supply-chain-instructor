@@ -18,15 +18,16 @@ concurrency:
 jobs:
   detect-changes:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
-      dockerfile_changed: ${{ steps.detect.outputs.dockerfile_changed }}
-      app_changed: ${{ steps.detect.outputs.app_changed }}
+      dockerfile_changed: ${{ steps.filter.outputs.dockerfile }}
+      app_changed: ${{ steps.filter.outputs.app }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
 
       - name: Detect changes
-        uses: dorny/paths-filter@f3360c560367c9daf72b88c0e6164162034c5721 #v4.0.3
+        uses: dorny/paths-filter@f3360c560367c9daf72b88c0e6164162034c5721 # v4.0.3
         id: filter
         with:
           filters: |
@@ -124,6 +125,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
 
+      - name: Validate Trivy waiver policy
+        run: python3 scripts/validate_trivyignore.py .trivyignore.yaml
+
       - name: Build Docker Image
         run: docker build -t supply-chain-app:${{ github.sha }} app
       - name: Trivy Scan Image
@@ -131,6 +135,7 @@ jobs:
         with:
           scan-type: image
           image-ref: supply-chain-app:${{ github.sha }}
+          trivyignores: .trivyignore.yaml
           format: table
           ignore-unfixed: true
           exit-code: 1
