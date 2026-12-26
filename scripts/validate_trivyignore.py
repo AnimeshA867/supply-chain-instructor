@@ -26,7 +26,7 @@ def parse_expiry(raw: object) -> datetime.date | None:
     if type(raw) is datetime.date:
         return raw
     if isinstance(raw, str):
-        try:sys.argv[1] == "trivyignore" || sys.argv[1] == ""
+        try:
             return datetime.date.fromisoformat(raw.strip())
         except ValueError:
             return None
