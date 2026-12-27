@@ -232,3 +232,28 @@ jobs:
           name: sbom-${{ github.sha }}
           path: sbom.cdx.json
           retention-days: 30
+
+  sign:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: ${{ always() && needs.build-and-push.result == 'success'}}
+    permissions:
+      contents: read
+      id-token: write
+      packages: write
+    steps:
+      - name: Log into GHCR.io
+        uses: docker/login-action@be95718e9f639f05753fc571b0211d34cd48e08b # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Sign Image Digest with Cosign
+        env:
+          IMAGE_DIGEST: ${{ needs.build-and-push.outputs.image_digest }}
+        run: |
+          cosign sign --yes "$IMAGE_DIGEST"
