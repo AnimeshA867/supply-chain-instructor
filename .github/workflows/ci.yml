@@ -284,3 +284,21 @@ jobs:
             --certificate-identity="$CERTIFICATE_IDENTITY" \
             --certificate-oidc-issuer="$CERTIFICATE_OIDC_ISSUER" \
             "$IMAGE_DIGEST"
+
+  redteam-verify-unsigned:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Feed unsigned image to Cosign verify gate
+        env:
+          CERTIFICATE_IDENTITY: "https://github.com/AnimeshA867/supply-chain-instructor/.github/workflows/ci.yml@refs/heads/main"
+          CERTIFICATE_OIDC_ISSUER: "https://token.actions.githubusercontent.com"
+          IMAGE_DIGEST: "node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f"
+        run: |
+          cosign verify \
+            --certificate-identity="$CERTIFICATE_IDENTITY" \
+            --certificate-oidc-issuer="$CERTIFICATE_OIDC_ISSUER" \
+            "$IMAGE_DIGEST"
