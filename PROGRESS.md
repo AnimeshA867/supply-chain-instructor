@@ -1,7 +1,7 @@
 # PROGRESS
 
-**Current ticket:** 3.2 `.trivyignore` with mandatory expiry + rationale
-**Branch:** `3.2/Trivy-Expiring-Waivers`
+**Current ticket:** 4.1 Push to ghcr.io with `GITHUB_TOKEN` (`packages: write` only on that job)
+**Branch:** `4.1/GHCR-Immutable-Push`
 
 ## Workflow rule
 Branch `<milestone>.<task>/<Short-Title>` from up-to-date `main` → verify → update this file → commit → push → PR → merge → `git checkout main && git pull`. No next task until the PR is merged.
@@ -15,7 +15,7 @@ Branch `<milestone>.<task>/<Short-Title>` from up-to-date `main` → verify → 
 
 ## Milestone 3: SCA, container scanning, expiring waivers
 - [x] 3.1 Trivy image scan (fail on fixable HIGH/CRITICAL)
-- [ ] 3.2 `.trivyignore` with mandatory expiry + rationale
+- [x] 3.2 `.trivyignore` with mandatory expiry + rationale
 
 ## Milestone 4: SBOM and immutable registry push
 - [ ] 4.1 Push to ghcr.io with `GITHUB_TOKEN` (`packages: write` only on that job)
@@ -31,4 +31,5 @@ Branch `<milestone>.<task>/<Short-Title>` from up-to-date `main` → verify → 
 
 ## Decisions / Evidence
 - **Milestone 2.2:** PR #13 merged (`https://github.com/AnimeshA867/supply-chain-instructor/pull/13`), PR #15 parallelized gates + digest-pinned base image (`https://github.com/AnimeshA867/supply-chain-instructor/pull/15`). Green CI run (Gitleaks, Hadolint, Semgrep OSS, Checkov, `npm test`): `https://github.com/AnimeshA867/supply-chain-instructor/actions/runs/51731592063/job/159921665240`. Hadolint caught `DL3025` (shell-form `HEALTHCHECK`) and `DL3066` (non-numeric `USER`), both resolved in `app/Dockerfile`.
-- **Milestone 3.1:** Green CI run (all 6 parallel jobs including Trivy): `https://github.com/AnimeshA867/supply-chain-instructor/actions/runs/51821678755`. Trivy initially caught fixable HIGH/CRITICAL `node-tar` CVEs (`CVE-2026-140236`–`CVE-2026-140252`) in bundled `npm` (resolved by stripping unused `npm`/`npx`/`corepack`/`yarn` from the runtime stage) and `CVE-2026-124747` in Alpine `busybox` (resolved via `apk upgrade --no-cache`).
+- **Milestone 3.1:** PR #16 merged. Green CI run (all 6 parallel jobs including Trivy): `https://github.com/AnimeshA867/supply-chain-instructor/actions/runs/51821678755`. Trivy initially caught fixable HIGH/CRITICAL `node-tar` CVEs (`CVE-2026-140236`–`CVE-2026-140252`) in bundled `npm` (resolved by stripping unused `npm`/`npx`/`corepack`/`yarn` from the runtime stage) and `CVE-2026-124747` in Alpine `busybox` (resolved via `apk upgrade --no-cache`).
+- **Milestone 3.2:** Fixed `detect-changes` fail-open output bug (`steps.filter.outputs.*`), added `.trivyignore.yaml` + `scripts/validate_trivyignore.py` enforcing `id`, `statement` (>=15 chars), future `expired_at` (<=90 days), and all 4 Trivy sections. Green CI run: `https://github.com/AnimeshA867/supply-chain-instructor/actions/runs/51978502592`; verified validator returns exit 0 on clean `.trivyignore.yaml` and exit 1 on `2099-12-31` / short rationale.

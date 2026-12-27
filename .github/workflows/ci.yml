@@ -7,6 +7,7 @@ on:
   pull_request:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -121,6 +122,7 @@ jobs:
   trivy:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    if: github.event_name == 'pull_request'
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
@@ -140,3 +142,61 @@ jobs:
           ignore-unfixed: true
           exit-code: 1
           severity: "HIGH,CRITICAL"
+  build-and-push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [test, hadolint, semgrep, checkov, gitleaks]
+    if: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+
+      - name: Setup Image Tag
+        id: setup
+        run: |
+          OWNER=$(echo "${{ github.repository_owner }}" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')
+          echo "IMAGE_TAG=ghcr.io/${OWNER}/supply-chain-app:${{ github.sha }}" >> "$GITHUB_OUTPUT"
+      - name: Setup Buildx
+        uses: docker/setup-buildx-action@3f5ea3913cb64e6277fd69354f5ed14f01d62efd # v4.4.1
+
+      - name: Build Locally
+        uses: docker/build-push-action@37a9a50a6e0ab3f85e96699f7746522ae80dce0c # v7.4.0
+        with:
+          context: ./app
+          file: ./app/Dockerfile
+          load: true
+          push: false
+          tags: ${{ steps.setup.outputs.IMAGE_TAG }}
+      - name: Validate Trivy waiver policy
+        run: python3 scripts/validate_trivyignore.py .trivyignore.yaml
+
+      - name: Scan Image with Trivy
+        uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: ${{ steps.setup.outputs.IMAGE_TAG }}
+          trivyignores: .trivyignore.yaml
+          format: table
+          ignore-unfixed: true
+          exit-code: 1
+          severity: "HIGH,CRITICAL"
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@be95718e9f639f05753fc571b0211d34cd48e08b # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push Image to GitHub Container Registry
+        id: push
+        env:
+          IMAGE_TAG: ${{ steps.setup.outputs.IMAGE_TAG }}
+        run: |
+          docker push "$IMAGE_TAG"
+          IMAGE_DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE_TAG")
+          echo "Pushed image digest: $IMAGE_DIGEST"
+          echo "image_digest=$IMAGE_DIGEST" >> "$GITHUB_OUTPUT"
+    outputs:
+      image_digest: ${{ steps.push.outputs.image_digest }}
