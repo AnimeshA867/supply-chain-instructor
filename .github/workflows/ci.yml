@@ -208,6 +208,7 @@ jobs:
     needs: build-and-push
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    if: ${{ always() && needs.build-and-push.result == 'success' }}
     permissions:
       contents: read
       packages: read
