@@ -155,10 +155,13 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
 
       - name: Setup Image Tag
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
         id: setup
         run: |
-          OWNER=$(echo "${{ github.repository_owner }}" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')
-          echo "IMAGE_TAG=ghcr.io/${OWNER}/supply-chain-app:${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          OWNER=$(echo "$GITHUB_REPOSITORY_OWNER" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')
+          echo "IMAGE_TAG=ghcr.io/${OWNER}/supply-chain-app:$GITHUB_SHA" >> "$GITHUB_OUTPUT"
       - name: Setup Buildx
         uses: docker/setup-buildx-action@3f5ea3913cb64e6277fd69354f5ed14f01d62efd # v4.4.1
 
@@ -200,3 +203,31 @@ jobs:
           echo "image_digest=$IMAGE_DIGEST" >> "$GITHUB_OUTPUT"
     outputs:
       image_digest: ${{ steps.push.outputs.image_digest }}
+
+  sbom:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Login to ghcr.io
+        uses: docker/login-action@be95718e9f639f05753fc571b0211d34cd48e08b # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Generate CycloneDX SBOM with Syft
+        uses: anchore/sbom-action@45cd543baec035bfeba1c6ab403994d16ead935b # v0.24.0
+        with:
+          image: ${{ needs.build-and-push.outputs.image_digest }}
+          format: cyclonedx-json
+          output-file: sbom.cdx.json
+          upload-artifact: false
+      - name: Upload SBOM as artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-${{ github.sha }}
+          path: sbom.cdx.json
+          retention-days: 30
