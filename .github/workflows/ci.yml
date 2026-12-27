@@ -257,3 +257,29 @@ jobs:
           IMAGE_DIGEST: ${{ needs.build-and-push.outputs.image_digest }}
         run: |
           cosign sign --yes "$IMAGE_DIGEST"
+  deploy-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [build-and-push, sign]
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Log into GHCR.io
+        uses: docker/login-action@be95718e9f639f05753fc571b0211d34cd48e08b # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Verify package with Cosign
+        env:
+          CERTIFICATE_IDENTITY: "https://github.com/AnimeshA867/supply-chain-instructor/.github/workflows/ci.yml@refs/heads/main"
+          CERTIFICATE_OIDC_ISSUER: "https://token.actions.githubusercontent.com"
+          IMAGE_DIGEST: ${{ needs.build-and-push.outputs.image_digest }}
+        run: |
+          cosign verify \
+            --certificate-identity="$CERTIFICATE_IDENTITY" \
+            --certificate-oidc-issuer="$CERTIFICATE_OIDC_ISSUER" \
+            "$IMAGE_DIGEST"
