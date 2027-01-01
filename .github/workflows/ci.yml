@@ -122,7 +122,8 @@ jobs:
   trivy:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    if: github.event_name == 'pull_request'
+    needs: detect-changes
+    if: ${{ github.event_name == 'pull_request' && needs.detect-changes.outputs.app_changed == 'true' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
@@ -145,8 +146,8 @@ jobs:
   build-and-push:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: [test, hadolint, semgrep, checkov, gitleaks]
-    if: ${{ always() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
+    needs: [test, hadolint, semgrep, checkov, gitleaks, detect-changes]
+    if: ${{ always() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && needs.detect-changes.outputs.app_changed == 'true' }}
     permissions:
       contents: read
       packages: write
